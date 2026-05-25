@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import './App.css';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -7,6 +7,7 @@ import Favourites from './pages/Favourites';
 import Profile from './pages/Profile';
 import RestaurantMenu from './pages/RestaurantMenu';
 import Cart from './pages/Cart';
+import { restaurants } from './data/restaurants';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -15,6 +16,7 @@ function App() {
   const [orders, setOrders] = useState([]);
   const [favourites, setFavourites] = useState([]);
   const [selectedCity, setSelectedCity] = useState('Hyderabad');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const navigate = (page, data = null) => {
     setCurrentPage(page);
@@ -68,10 +70,25 @@ function App() {
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  const filteredRestaurants = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return restaurants;
+    return restaurants.filter(r =>
+      r.name.toLowerCase().includes(query) ||
+      r.cuisine.toLowerCase().includes(query)
+    );
+  }, [searchQuery]);
+
   const renderPage = () => {
     switch (currentPage) {
       case 'home':
-        return <Home navigate={navigate} toggleFavourite={toggleFavourite} isFavourite={isFavourite} />;
+        return <Home
+          navigate={navigate}
+          toggleFavourite={toggleFavourite}
+          isFavourite={isFavourite}
+          searchQuery={searchQuery}
+          filteredRestaurants={filteredRestaurants}
+        />;
       case 'menu':
         return <RestaurantMenu restaurant={selectedRestaurant} navigate={navigate} addToCart={addToCart} cart={cart} />;
       case 'cart':
@@ -95,6 +112,9 @@ function App() {
         cartCount={cartCount}
         selectedCity={selectedCity}
         setSelectedCity={setSelectedCity}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        searchResults={filteredRestaurants}
       />
       <div className="page-content">
         {renderPage()}

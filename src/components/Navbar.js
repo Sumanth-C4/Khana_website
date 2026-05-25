@@ -3,9 +3,11 @@ import './Navbar.css';
 
 const cities = ['Hyderabad', 'Bangalore', 'Chennai', 'Mumbai', 'Delhi'];
 
-function Navbar({ currentPage, navigate, cartCount, selectedCity, setSelectedCity }) {
+function Navbar({ currentPage, navigate, cartCount, selectedCity, setSelectedCity, searchQuery, setSearchQuery, searchResults }) {
   const [showCities, setShowCities] = useState(false);
-  const [searchVal, setSearchVal] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const visibleSuggestions = searchQuery.trim().length > 0 ? searchResults.slice(0, 5) : [];
 
   return (
     <nav className="navbar">
@@ -37,14 +39,31 @@ function Navbar({ currentPage, navigate, cartCount, selectedCity, setSelectedCit
         </div>
 
         {/* Search */}
-        <div className="nav-search">
+        <div className="nav-search" onClick={() => setShowSuggestions(true)}>
           <span className="search-icon">🔍</span>
           <input
             type="text"
             placeholder="Search restaurants, cuisines..."
-            value={searchVal}
-            onChange={e => setSearchVal(e.target.value)}
+            value={searchQuery}
+            onChange={e => { setSearchQuery(e.target.value); setShowSuggestions(true); }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
           />
+          {showSuggestions && visibleSuggestions.length > 0 && (
+            <div className="search-suggestions">
+              {visibleSuggestions.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="suggestion-item"
+                  onMouseDown={(e) => { e.preventDefault(); setSearchQuery(item.name); setShowSuggestions(false); navigate('menu', item); }}
+                >
+                  <span>{item.name}</span>
+                  <small>{item.cuisine}</small>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Nav Links */}

@@ -13,7 +13,7 @@ const categories = [
   { name: 'Grill', icon: '🔥' },
 ];
 
-function Home({ navigate, toggleFavourite, isFavourite }) {
+function Home({ navigate, toggleFavourite, isFavourite, searchQuery, filteredRestaurants }) {
   const categoriesRef = useRef(null);
 
   const scrollCategories = (direction) => {
@@ -115,7 +115,7 @@ function Home({ navigate, toggleFavourite, isFavourite }) {
           <button className="see-all">See All →</button>
         </div>
         <div className="restaurants-grid">
-          {restaurants.map(r => (
+          {filteredRestaurants.length > 0 ? filteredRestaurants.map(r => (
             <div key={r.id} className="restaurant-card">
               <div className="restaurant-img-wrap">
                 <img src={r.image} alt={r.name} className="restaurant-img" />
@@ -139,7 +139,9 @@ function Home({ navigate, toggleFavourite, isFavourite }) {
                 </button>
               </div>
             </div>
-          ))}
+          )) : (
+            <div className="no-results">No matching restaurants found.</div>
+          )}
         </div>
       </section>
 
